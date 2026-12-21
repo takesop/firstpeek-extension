@@ -3,6 +3,8 @@ import {app,site} from './config.js'
 const store=chrome.storage.local
 const locked=store.setAccessLevel({accessLevel:'TRUSTED_CONTEXTS'})
 const pending=new Map()
+// Counts only. Never store signed download URLs.
+let received=0,lastRequest=0
 let serial=Promise.resolve()
 function use(fn,reply){
  const p=serial.then(()=>locked).then(fn)
@@ -15,7 +17,7 @@ async function api(op,data={}){
  if(!key&&op!=='pair')return {state:'disconnected'}
  const r=await fetch(app+'/api/extension',{method:'POST',credentials:'omit',cache:'no-store',redirect:'error',referrerPolicy:'no-referrer',
  headers:{'Content-Type':'application/json',...(op==='pair'?{}:{Authorization:'Bearer '+key})},
- body:JSON.stringify({op,...data}),signal:AbortSignal.timeout(60000)})
+ body:JSON.stringify({op,batch:true,...data}),signal:AbortSignal.timeout(op==='status'?10000:60000)})
  if(r.status===401){await store.remove('key');return {state:'disconnected'}}
  if(!r.ok)throw Error()
  return r.json()
@@ -54,13 +56,13 @@ chrome.runtime.onMessage.addListener((m,s,reply)=>{
   }
   if(m==='status'&&snap.state&&snap.state!=='disconnected'){
    const r=await api('status')
-   const state=r.phase||r.state
+   const state=r.state==='resume'&&Date.now()-lastRequest<1800?'collecting':r.phase||r.state
    if(state!==snap.state || (r.nick&&r.nick!==snap.nick)){
-    await status(r)
+    await status({...r,phase:state})
    }
    if(state==='done')await toolbar('done')
    const {map,elapsed,current,total}=r
-   return {state,nick:state==='disconnected'?'':r.nick||snap.nick,map,elapsed,current,total,detail:r.detail}
+   return {state,nick:state==='disconnected'?'':r.nick||snap.nick,map,elapsed,current,total,detail:r.detail,remaining:r.remaining,received}
   }
   if(snap.state==='done')await toolbar('done')
   return snap.state?snap:{state:"disconnected"}
@@ -70,15 +72,19 @@ chrome.runtime.onMessage.addListener((m,s,reply)=>{
   const id=s.documentId
   if(m==='claim'){
    if(pending.size>16)pending.clear()
+   received=0
+   lastRequest=Date.now()
    await status({state:'checking'})
    const r=await api('visit')
    await status(r)
    return r.state==='ready'?'batch':null
   }
   if(m==='next'){
+   lastRequest=Date.now()
    const r=await api('next')
    await status(r)
-   if(r.state==='busy'||r.state==='queued')return {wait:12000}
+   if(r.phase==='handed')return 'idle'
+   if(r.state==='busy'||r.state==='queued')return {wait:3000}
    if(r.state==='capacity')return {wait:60000}
    if(['done','idle'].includes(r.state))return 'idle'
    if(r.state!=='issue')return
@@ -92,6 +98,7 @@ chrome.runtime.onMessage.addListener((m,s,reply)=>{
   const token=item.token
   const r=m?.phase==='signed'&&m.http===200&&typeof m.link==='string'&&m.link.length<=8192?
      await api('submit',{token,link:m.link}):await api('failure',{token,reason:m?.phase})
+  if(r.state==='accepted'){received++;lastRequest=Date.now()}
   await status(r)
   return r.state==='accepted'?'accepted':null
  },reply)

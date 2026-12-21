@@ -1,4 +1,6 @@
 export const states={
+ collecting:['Получаем ссылки','Оставь вкладку FACEIT открытой','busy'],
+ handed:['Ссылки получены','Можно закрыть FACEIT','ok'],
  capacity:['Сервер занят','Попробуем снова через минуту','clock'],
  disconnected:['Включи автоанализ','Открой настройки матчей FACEIT в Firstpeek','attention','Открыть настройки'],
  unlinked:['FACEIT не подключён','Подключи аккаунт в Firstpeek','attention','Открыть Firstpeek'],
@@ -12,7 +14,7 @@ export const states={
  limit:['Синхронизация на паузе','FACEIT временно ограничил загрузки','clock'],
  login:['Войди на сайт FACEIT','Чтобы получать записи матчей','attention','Открыть FACEIT'],
  challenge:['Требуется проверка','Пройди проверку на FACEIT','attention','Открыть FACEIT'],
- offline:['Нет связи с Firstpeek','Попробуем ещё раз позже','info'],
+ offline:['Firstpeek недоступен','Попробуем ещё раз позже','info'],
  error:['Не удалось загрузить матч','Проверь статус в Firstpeek','info'],
  partial:['Некоторые демо недоступны','Подробнее в истории матчей','info'],
  ready:['Расширение подключено','Открой FACEIT для синхронизации','ok','Открыть FACEIT'],

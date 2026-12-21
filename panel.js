@@ -7,6 +7,7 @@ function render(data){
  const id=resolveState(data?.state??'offline')
  const [title,hint,type,button]=states[id]
  const busy=type==='busy'
+ el('spinner').hidden=true
  el('account').hidden=!data?.nick
  el('nick').textContent=data?.nick||''
  el('icon').hidden=busy
@@ -34,13 +35,32 @@ function render(data){
   update()
   clock=setInterval(update,1000)
  }
+ if(id==='collecting'||id==='handed'||id==='resume'){
+  interval=1000
+  if(id==='collecting'&&data.remaining>0){
+   const count=data.received||0
+   bar.max=count+data.remaining
+   bar.value=count
+   el('count').textContent=count+' из '+bar.max
+  }
+  if(id==='handed'&&data.total>0){
+   el('state').textContent='Загружаем демо'
+   el('count').textContent=Math.floor(data.current/1000000)+' МБ'
+  }else if(id==='handed'&&data.received>0)el('state').textContent='Ссылки получены · '+data.received
+ }
  el('open').textContent=button||'Открыть Firstpeek'
  el('open').disabled=false
 }
 let revision=0,timer
 async function refresh(){
  const version=++revision
- const data=await chrome.runtime.sendMessage('status').catch(()=>null)
+ // Keep the last rendered state while the worker refreshes.
+ let timeout
+ const data=await Promise.race([
+  chrome.runtime.sendMessage('status').catch(()=>null),
+  new Promise(resolve=>{timeout=setTimeout(()=>resolve(null),12000)})
+ ])
+ clearTimeout(timeout)
  if(version!==revision)return
  render(data)
  clearTimeout(timer)

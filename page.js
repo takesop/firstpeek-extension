@@ -71,7 +71,7 @@
       const result=await issue()
       if(result==='deferred'){delay=45000;return}
       if(result!=='accepted'){stopped=true;return}
-      delay=5000
+      delay=350
     }finally{
       running=false
       if(delay&&visible())timer=setTimeout(tick,delay)

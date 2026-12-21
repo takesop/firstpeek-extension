@@ -10,6 +10,10 @@ header,.row{justify-content:space-between;gap:8px}
 #account img{width:17px;height:17px;object-fit:contain}
 #nick{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 main{background:#222;border-radius:16px;margin:18px 0 14px;min-height:100px;padding:16px;gap:12px}
+#spinner{width:22px;height:22px;flex:none;border:2px solid #454545;border-top-color:#fafafa;border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){#spinner{animation:none}}
+small:empty{display:none}
 #icon{width:24px;height:24px}
 .copy{flex:1;min-width:0}
 strong{font-size:15px;line-height:22px;font-weight:550;letter-spacing:-.15px}
