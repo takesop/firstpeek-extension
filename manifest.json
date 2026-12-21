@@ -1,0 +1,51 @@
+{
+  "manifest_version": 3,
+  "version": "0.9.2",
+  "icons": {
+    "16": "base16.png",
+    "32": "base32.png",
+    "48": "base48.png",
+    "128": "base128.png"
+  },
+  "permissions": [
+    "storage"
+  ],
+  "name": "Firstpeek",
+  "action": {
+    "default_popup": "panel.html",
+    "default_icon": {
+      "16": "base16.png",
+      "32": "base32.png",
+      "48": "base48.png",
+      "128": "base128.png"
+    },
+    "default_title": "Firstpeek"
+  },
+  "background": {
+    "service_worker": "worker.js",
+    "type": "module"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://www.faceit.com/*"
+      ],
+      "js": [
+        "page.js"
+      ]
+    }
+  ],
+  "externally_connectable": {
+    "matches": [
+      "https://firstpeek.ru/*"
+    ]
+  },
+  "host_permissions": [
+    "https://firstpeek.ru/*"
+  ],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'none'; connect-src https://firstpeek.ru; base-uri 'none'"
+  },
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAy6tnmifWzpJZGEWTEvNvtpn6cEwavQ01+9Zs5FCoZotaVlLS4xZNfritNQsuh+DghBJ1daKD3LC+9uFMDQzYeYQfkSvWG2/f/4m77Ykkn6VqSbZ6mDumoLFxIb61aWO/xOUbISZS28n4260VRVDPpzYyOALWPjH707vER8vBjn3b/YN0dh8hPWedQPKt4QHuu8/6FK4g/Pq7j3a97hhmgyvPK0hKVHvW//WJqHU0W1xg+ZBM2R7PEkJeszyqhav7dmwp1I3wWq8ENWjo+V0BzfSaRFVOZJwuH91O8aSwCZdBSNnlRQFrlqm+ofa/GP6i6ld6qwpzyg1U2yxfq9b07wIDAQAB",
+  "description": "Автоматическая загрузка демо FACEIT для анализа в Firstpeek."
+}

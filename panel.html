@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<title>Firstpeek</title>
+<link rel="stylesheet" href="panel.css">
+<body>
+<header>
+ <img class="logo" src="logo.svg" alt="Firstpeek">
+ <div id="account" hidden><img src="faceit.png" alt="FACEIT"><span id="nick"></span></div>
+</header>
+<main aria-live="polite">
+ <img id="icon" alt="" hidden>
+ <div class="copy">
+  <div class="row"><strong id="state"></strong><span id="count"></span></div>
+  <small id="detail"></small>
+  <progress aria-label="Загрузка матчей" hidden></progress>
+ </div>
+</main>
+<button id="open" disabled>Открыть Firstpeek</button>
+<script type="module" src="panel.js"></script>
+</body></html>

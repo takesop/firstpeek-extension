@@ -1,0 +1,53 @@
+import {states,resolveState} from './states.js'
+const el=id=>document.getElementById(id)
+const bar=document.querySelector('progress')
+let clock,interval=8000
+function render(data){
+ clearInterval(clock)
+ const id=resolveState(data?.state??'offline')
+ const [title,hint,type,button]=states[id]
+ const busy=type==='busy'
+ el('account').hidden=!data?.nick
+ el('nick').textContent=data?.nick||''
+ el('icon').hidden=busy
+ if(!busy)el('icon').src=type+'.svg'
+ el('state').textContent=title
+ el('detail').textContent=data?.detail||hint
+ el('count').textContent=''
+ bar.hidden=!busy
+ interval=id==='downloading'||id==='loading'?1500:8000
+ const map=typeof data?.map==='string'?data.map:''
+ if(map)el('detail').textContent=map+' · FACEIT'
+ if(id==='downloading'&&data.total>0&&data.current>=0&&data.current<data.total){
+  bar.max=data.total
+  bar.value=data.current
+  const mb=n=>Math.floor(n/1000000)
+  el('detail').textContent=(map?map+' · ':'')+mb(data.current)+' из '+Math.ceil(data.total/1000000)+' МБ'
+  el('count').textContent=Math.floor(data.current*100/data.total)+'%'
+ }else bar.removeAttribute('value')
+ if((id==='roster'||id==='analyzing')&&Number.isSafeInteger(data.elapsed)&&data.elapsed>=0){
+  const start=performance.now()
+  const update=()=>{
+   const secs=data.elapsed+Math.floor((performance.now()-start)/1000)
+   el('count').textContent=[Math.floor(secs/60),secs%60].map(v=>String(v).padStart(2,'0')).join(':')
+  }
+  update()
+  clock=setInterval(update,1000)
+ }
+ el('open').textContent=button||'Открыть Firstpeek'
+ el('open').disabled=false
+}
+let revision=0,timer
+async function refresh(){
+ const version=++revision
+ const data=await chrome.runtime.sendMessage('status').catch(()=>null)
+ if(version!==revision)return
+ render(data)
+ clearTimeout(timer)
+ timer=setTimeout(refresh,interval)
+}
+chrome.storage.onChanged.addListener(changes=>{
+ if(changes.state&&changes.state.newValue!=='offline')refresh()
+})
+el('open').onclick=()=>chrome.runtime.sendMessage('open')
+refresh()

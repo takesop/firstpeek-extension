@@ -1,0 +1,30 @@
+export const states={
+ capacity:['Сервер занят','Попробуем снова через минуту','clock'],
+ disconnected:['Включи автоанализ','Открой настройки матчей FACEIT в Firstpeek','attention','Открыть настройки'],
+ unlinked:['FACEIT не подключён','Подключи аккаунт в Firstpeek','attention','Открыть Firstpeek'],
+ idle:['Всё синхронизировано','Новых матчей нет','ok'],
+ checking:['Проверяем матчи','Ищем новые демо','busy'],
+ loading:['Запрашиваем демо','Ждём ответа FACEIT','busy'],
+ done:['Всё синхронизировано','Доступные демо загружены','ok'],
+ waiting:['Демо ещё не готово','FACEIT ещё готовит запись','clock'],
+ off:['Автоанализ выключен','История продолжает обновляться','info'],
+ quota:['Лимит анализов исчерпан','Продолжим после обновления лимита','clock'],
+ limit:['Синхронизация на паузе','FACEIT временно ограничил загрузки','clock'],
+ login:['Войди на сайт FACEIT','Чтобы получать записи матчей','attention','Открыть FACEIT'],
+ challenge:['Требуется проверка','Пройди проверку на FACEIT','attention','Открыть FACEIT'],
+ offline:['Нет связи с Firstpeek','Попробуем ещё раз позже','info'],
+ error:['Не удалось загрузить матч','Проверь статус в Firstpeek','info'],
+ partial:['Некоторые демо недоступны','Подробнее в истории матчей','info'],
+ ready:['Расширение подключено','Открой FACEIT для синхронизации','ok','Открыть FACEIT'],
+ accepted:['Загружаем демо','Получаем запись с FACEIT','clock'],
+ resume:['Открой FACEIT','Есть матчи для загрузки','info','Открыть FACEIT'],
+ downloading:['Загружаем демо','Получаем запись с FACEIT','busy'],
+ preparing:['Проверяем демо','Готовим запись к анализу','busy'],
+ roster:['Определяем игроков','Ищем тебя в записи матча','busy'],
+ analyzing:['Анализируем матч','Результат появится в Firstpeek','busy'],
+ queued:['Матч в очереди','Ждём начала анализа','clock']
+}
+export function resolveState(key){
+ const id=({issue:'loading',busy:'checking',denied:'error'})[key]||key
+ return Object.hasOwn(states,id)?id:'error'
+}

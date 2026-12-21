@@ -1,0 +1,27 @@
+@font-face{font-family:Medeo;src:url(font.woff2);font-weight:100 900}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{background:#171717;color-scheme:dark}
+body{margin:0;width:344px;padding:20px;background:#171717;color:#fafafa;font:14px/20px Medeo,Arial,sans-serif}
+header,#account,main,.row{display:flex;align-items:center}
+header,.row{justify-content:space-between;gap:8px}
+.logo{width:119px;height:31px}
+#account{gap:7px;color:#bcbcbc;font-size:13px;min-width:0}
+#account img{width:17px;height:17px;object-fit:contain}
+#nick{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+main{background:#222;border-radius:16px;margin:18px 0 14px;min-height:100px;padding:16px;gap:12px}
+#icon{width:24px;height:24px}
+.copy{flex:1;min-width:0}
+strong{font-size:15px;line-height:22px;font-weight:550;letter-spacing:-.15px}
+small{color:#b3b3b3;display:block;font-size:12px;line-height:18px;margin-top:4px;text-wrap:pretty}
+#count{color:#bbb;font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap}
+progress{appearance:none;display:block;width:100%;height:5px;margin-top:13px;border:0}
+progress::-webkit-progress-bar{background:#424242;border-radius:5px;overflow:hidden}
+progress::-webkit-progress-value{background:#fafafa;border-radius:5px}
+progress:indeterminate::-webkit-progress-bar{background:linear-gradient(90deg,#424242 30%,#fafafa 50%,#424242 70%) 0 0/250% 100%;animation:scan 1.3s ease-in-out infinite alternate}
+@keyframes scan{to{background-position:100% 0}}
+button{display:block;width:100%;border:0;border-radius:12px;height:44px;font:550 14px Medeo,Arial;background:#fafafa;color:#171717;cursor:pointer}
+button:hover{background:#eaeaea}
+button:active{background:#dcdcdc}
+button:focus-visible{outline:2px solid white;outline-offset:3px}
+@media(prefers-reduced-motion:reduce){progress:indeterminate::-webkit-progress-bar{animation:none;background-position:center}progress::-webkit-progress-value{transition:none}}
