@@ -24,8 +24,14 @@ progress::-webkit-progress-bar{background:#424242;border-radius:5px;overflow:hid
 progress::-webkit-progress-value{background:#fafafa;border-radius:5px}
 progress:indeterminate::-webkit-progress-bar{background:linear-gradient(90deg,#424242 30%,#fafafa 50%,#424242 70%) 0 0/250% 100%;animation:scan 1.3s ease-in-out infinite alternate}
 @keyframes scan{to{background-position:100% 0}}
-button{display:block;width:100%;border:0;border-radius:12px;height:44px;font:550 14px Medeo,Arial;background:#fafafa;color:#171717;cursor:pointer}
+button,#support{display:block;width:100%;border:0;border-radius:12px;height:44px;font:550 14px Medeo,Arial;background:#fafafa;color:#171717;cursor:pointer}
 button:hover{background:#eaeaea}
 button:active{background:#dcdcdc}
-button:focus-visible{outline:2px solid white;outline-offset:3px}
+button:focus-visible,#support:focus-visible{outline:2px solid white;outline-offset:3px}
 @media(prefers-reduced-motion:reduce){progress:indeterminate::-webkit-progress-bar{animation:none;background-position:center}progress::-webkit-progress-value{transition:none}}
+
+main.paused{align-items:flex-start;gap:10px}
+.paused #icon{width:21px;height:21px}
+#support:not([hidden]){display:flex;align-items:center;justify-content:center;gap:8px;color:#fafafa;background:#303030;margin-top:8px;text-decoration:none}
+#support:not([hidden]):hover{background:#404040}
+#support svg{width:18px;height:18px;color:#2aabee}

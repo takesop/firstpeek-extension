@@ -7,6 +7,9 @@ function render(data){
  const id=resolveState(data?.state??'offline')
  const [title,hint,type,button]=states[id]
  const busy=type==='busy'
+ const paused=id==='challenge'||id==='login'
+ document.querySelector('main').classList.toggle('paused',paused)
+ el('support').hidden=!paused
  el('spinner').hidden=true
  el('account').hidden=!data?.nick
  el('nick').textContent=data?.nick||''

@@ -36,6 +36,11 @@ async function status(data){
 chrome.runtime.onMessageExternal.addListener((m,s,reply)=>{
  if(s.origin!==app||s.frameId!==0)return
  if(m?.op==='probe')return use(async()=>({installed:true,version:chrome.runtime.getManifest().version,linked:!!(await store.get('key')).key}),reply)
+ if(m?.op==='wake')return use(async()=>{
+  const {faceitTab}=await chrome.storage.session.get('faceitTab')
+  if(Number.isInteger(faceitTab))await chrome.tabs.sendMessage(faceitTab,{op:'wake'},{frameId:0}).catch(()=>{})
+  return {state:'requested'}
+ },reply)
  if(m?.op!=='pair'||!/^[a-f0-9]{64}$/.test(m.ticket))return
  return use(async()=>{
   const r=await api('pair',{ticket:m.ticket})
@@ -52,7 +57,7 @@ chrome.runtime.onMessage.addListener((m,s,reply)=>{
   const snap=await store.get(['state','at','last','nick','detail'])
   if(m==='open'){
    const setup=!snap.state||['disconnected','unlinked'].includes(snap.state)
-   await chrome.tabs.create({url:['login','challenge','resume','ready'].includes(snap.state)?site:app+'/app/matches'+(setup?'?settings=faceit':'')})
+   await chrome.tabs.create({url:['login','challenge','denied','network','waiting','resume','ready'].includes(snap.state)?site:app+'/app/matches'+(setup?'?settings=faceit':'')})
   }
   if(m==='status'&&snap.state&&snap.state!=='disconnected'){
    const r=await api('status')
@@ -71,6 +76,7 @@ chrome.runtime.onMessage.addListener((m,s,reply)=>{
  return use(async()=>{
   const id=s.documentId
   if(m==='claim'){
+   await chrome.storage.session.set({faceitTab:s.tab.id})
    if(pending.size>16)pending.clear()
    received=0
    lastRequest=Date.now()
@@ -84,7 +90,9 @@ chrome.runtime.onMessage.addListener((m,s,reply)=>{
    const r=await api('next')
    await status(r)
    if(r.phase==='handed')return 'idle'
+   if(r.state==='busy'&&Number.isFinite(r.due))return {wait:Math.max(3000,Math.min(60000,r.due-Date.now()))}
    if(r.state==='busy'||r.state==='queued')return {wait:3000}
+   if(r.state==='network')return {wait:120000}
    if(r.state==='capacity')return {wait:60000}
    if(['done','idle'].includes(r.state))return 'idle'
    if(r.state!=='issue')return
@@ -97,10 +105,10 @@ chrome.runtime.onMessage.addListener((m,s,reply)=>{
   pending.delete(id)
   const token=item.token
   const r=m?.phase==='signed'&&m.http===200&&typeof m.link==='string'&&m.link.length<=8192?
-     await api('submit',{token,link:m.link}):await api('failure',{token,reason:m?.phase})
+     await api('submit',{token,link:m.link}):await api('failure',{token,reason:m?.phase,http:m?.http,signal:m?.signal||m?.phase})
   if(r.state==='accepted'){received++;lastRequest=Date.now()}
   await status(r)
-  return r.state==='accepted'?'accepted':null
+  return ['accepted','network'].includes(r.state)?r.state:null
  },reply)
 })
 chrome.tabs.onRemoved.addListener(()=>{for(const [id,x] of pending)if(x.expires<Date.now())pending.delete(id)})
